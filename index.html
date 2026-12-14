@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Qwen AI Chatbot</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            padding-top: 40px;
+        }
+
+        .chatbox {
+            width: 450px;
+            height: 550px;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 15px #ccc;
+        }
+
+        h2 {
+            text-align: center;
+            color: #2563eb;
+        }
+
+        #messages {
+            height: 390px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        input {
+            width: 75%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .user {
+            color: blue;
+            margin: 12px 0;
+        }
+
+        .bot {
+            color: green;
+            margin: 12px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="chatbox">
+
+    <h2>Qwen AI Chatbot</h2>
+
+    <div id="messages"></div>
+
+    <input
+        id="question"
+        placeholder="Ask something..."
+        onkeydown="if(event.key === 'Enter') sendMessage()"
+    />
+
+    <button onclick="sendMessage()">Send</button>
+
+</div>
+
+<script>
+
+async function sendMessage() {
+
+    let input = document.getElementById("question");
+
+    let question = input.value.trim();
+
+    if (!question) return;
+
+    let messages = document.getElementById("messages");
+
+    messages.innerHTML +=
+        `<div class="user"><b>You:</b> ${question}</div>`;
+
+    input.value = "";
+
+    let loading = document.createElement("div");
+
+    loading.className = "bot";
+
+    loading.innerText = "Qwen is thinking...";
+
+    messages.appendChild(loading);
+
+    messages.scrollTop = messages.scrollHeight;
+
+    try {
+
+        let response = await fetch(
+            "http://127.0.0.1:8000/ask?question=" +
+            encodeURIComponent(question)
+        );
+
+        if (!response.ok) {
+            throw new Error("Server error");
+        }
+
+        let data = await response.json();
+
+        loading.innerText = "Qwen: " + data.answer;
+
+    }
+
+    catch (error) {
+
+        loading.innerText =
+            "Unable to connect to AI server.";
+
+        console.error(error);
+
+    }
+
+    messages.scrollTop = messages.scrollHeight;
+
+}
+
+</script>
+
+</body>
+</html>
